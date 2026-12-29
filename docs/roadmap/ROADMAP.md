@@ -55,7 +55,8 @@ Exit criteria: full application workflow is tenant-safe, auditable and reproduci
 - [x] Add idempotent command facade for eligibility evaluation mutations.
 - [x] Add tests for same-key replay, changed-payload rejection and rollback behavior in the command executor contract.
 - [ ] Implement production transactional executor and persistence adapter; enlist evaluation writes, audit, outbox and command receipt in one database transaction.
-- [ ] Add participation command idempotency and optimistic concurrency persistence constraints.
+- [x] Add idempotent command facade for expression-of-interest, application and invitation creation, with audit and versioned outbox records.
+- [ ] Add participation transition command idempotency and optimistic concurrency persistence constraints.
 - [ ] Add outbox relay, retry/backoff, poison-message handling, metrics and reconciliation.
 - [ ] Add integration tests against the selected database and broker.
 
