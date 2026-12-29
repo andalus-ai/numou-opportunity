@@ -54,7 +54,9 @@ Exit criteria: full application workflow is tenant-safe, auditable and reproduci
 - [x] Define transaction-scoped audit and versioned outbox contracts.
 - [x] Add idempotent command facade for eligibility evaluation mutations.
 - [x] Add tests for same-key replay, changed-payload rejection and rollback behavior in the command executor contract.
-- [ ] Implement production transactional executor and persistence adapter; enlist evaluation writes, audit, outbox and command receipt in one database transaction.
+- [x] Add PostgreSQL adapter module with tenant-scoped JDBC transaction runner, durable command receipt executor, audit writer and outbox writer.
+- [x] Add PostgreSQL migration baseline with forced row-level tenant isolation for command receipts, audit and outbox.
+- [ ] Implement aggregate-specific JDBC repositories and result codec; enlist all aggregate writes through the shared transaction runner.
 - [x] Add idempotent command facade for expression-of-interest, application and invitation creation, with audit and versioned outbox records.
 - [ ] Add participation transition command idempotency and optimistic concurrency persistence constraints.
 - [ ] Add outbox relay, retry/backoff, poison-message handling, metrics and reconciliation.
@@ -84,7 +86,8 @@ Exit criteria: retries cannot create duplicate deals and source opportunity hist
 
 ## M5 — Production hardening
 
-- [ ] Persistence adapter and migrations.
+- [x] Initial PostgreSQL command-reliability persistence adapter and migration baseline.
+- [ ] Aggregate-specific persistence repositories, production codec and migration integration tests.
 - [ ] Transactional outbox/inbox and operational recovery.
 - [ ] Tenant isolation, authorization and privacy tests.
 - [ ] Observability, retention, export and deletion/anonymization policies.
