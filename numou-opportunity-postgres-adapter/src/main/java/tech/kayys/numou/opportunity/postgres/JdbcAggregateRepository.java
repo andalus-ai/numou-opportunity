@@ -46,7 +46,13 @@ final class JdbcAggregateRepository<T> {
                 statement.setObject(2, id);
                 try (ResultSet rows = statement.executeQuery()) {
                     if (!rows.next()) return Optional.empty();
-                    return Optional.of(codec.decode(rows.getString(1), rows.getInt(2)));
+                    T aggregate = codec.decode(rows.getString(1), rows.getInt(2));
+                    if (aggregate == null || !tenant.equals(tenantId.apply(aggregate))
+                            || !id.equals(aggregateId.apply(aggregate))) {
+                        throw new JdbcPersistenceException(
+                                "Decoded " + aggregateType + " identity does not match its tenant-scoped row", null);
+                    }
+                    return Optional.of(aggregate);
                 }
             }
         });
