@@ -113,7 +113,8 @@ class JdbcAggregateRepositoryPostgresTest {
         @Override
         public StoredAggregate decode(String payload, int schemaVersion) {
             if (schemaVersion != 1) throw new IllegalArgumentException("Unsupported test payload version");
-            String encoded = payload.substring(payload.indexOf("\"") + 1, payload.lastIndexOf("\""));
+            int valueStart = payload.indexOf("\"", payload.indexOf(":")) + 1;
+            String encoded = payload.substring(valueStart, payload.lastIndexOf("\""));
             String wire = new String(Base64.getUrlDecoder().decode(encoded), StandardCharsets.UTF_8);
             String[] fields = wire.split("\\|", 4);
             return new StoredAggregate(UUID.fromString(fields[0]), UUID.fromString(fields[1]),
