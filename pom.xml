@@ -17,6 +17,7 @@
     <modules>
         <module>numou-opportunity-domain</module>
         <module>numou-opportunity-application</module>
+        <module>numou-opportunity-postgres-adapter</module>
     </modules>
     <dependencyManagement>
         <dependencies>
