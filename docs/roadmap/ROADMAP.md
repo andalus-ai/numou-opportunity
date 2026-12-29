@@ -1,25 +1,35 @@
 # Numou Opportunity Roadmap
 
-## M0 — Ownership and source audit (current)
+## M0 — Architecture baseline
 
 - [x] Establish repository purpose and provisional domain boundaries.
-- [x] Identify Marketplace, Customer/CRM, Preneur, Deal, Partnership and Venture overlap.
-- [ ] Inspect Commerce/Marketplace and Customer/CRM source and public contracts.
-- [ ] Decide catalog and matrix ownership wording with evidence.
-- [ ] Inspect existing workflow, document, security and social contracts.
-- [ ] Record ADRs and source-to-target inventory before implementation.
+- [x] Identify Marketplace, Customer/CRM, Preneur, Deal, Partnership and Venture ownership.
+- [x] Define business-formation opportunity versus CRM sales opportunity versus commercial marketplace listing.
+- [x] Record domain model, lifecycle and integration candidates.
 
-**Exit criteria:** no unresolved duplicate owner for listing, CRM pipeline, matching, applications, deal formation or venture lifecycle.
+## M0.1 — Existing capability audit (documentation review completed)
+
+- [x] Inspect Marketplace README, contributor guidance, discovery application service and listing aggregate.
+- [x] Confirm Marketplace owns commercial seller listings, storefronts, discovery projections, carts and checkout coordination.
+- [x] Inspect Commerce ownership; its README directs Marketplace to the dedicated repository and marks the legacy in-tree marketplace directory temporary and excluded from the root reactor.
+- [x] Inspect Customer/CRM ownership in the canonical Numou capability matrix; CRM sales opportunities remain Customer-owned.
+- [x] Inspect Preneur profile ownership and Deal formation boundaries.
+- [x] Record Opportunity's distinct business-formation scope and explicit referral boundaries.
+- [ ] Inspect Marketplace legacy migration-parity inventory and all active consumer contracts before any code movement.
+- [ ] Inspect Social, Document, Security, Sharia and Governance public contracts before adding runtime dependencies.
+- [ ] Update catalog/matrix and obtain architecture approval for implementation scope.
+
+Audit limitation: this is a documentation and public-contract review, not a complete source-to-target migration audit. Repository builds, tests, runtime adapters and all consumer integrations were not executed or verified.
 
 ## M1 — Domain foundation
 
-- [ ] Java 21 / shared Numou Maven parent alignment and independent reactor.
-- [ ] Domain module with tenant-scoped Opportunity aggregate and explicit lifecycle.
-- [ ] Application module with ports/use cases and trusted context abstractions.
-- [ ] Application/contract tests for lifecycle, versioning, visibility and idempotency.
-- [ ] No framework or persistence dependency in domain.
+- [ ] Align Java 21 / shared Numou Maven parent and independent reactor.
+- [ ] Implement domain module with tenant-scoped Opportunity aggregate and explicit lifecycle.
+- [ ] Implement application module with ports/use cases and trusted context abstractions.
+- [ ] Add application/contract tests for lifecycle, versioning, visibility and idempotency.
+- [ ] Keep domain free of framework and persistence dependencies.
 
-**Exit criteria:** pure domain tests and architecture dependency checks pass.
+Exit criteria: pure domain tests and architecture dependency checks pass.
 
 ## M2 — Participation and qualification
 
@@ -29,17 +39,17 @@
 - [ ] Evidence references through Document and authorized Preneur projections.
 - [ ] Privacy and field-level disclosure policy integration.
 
-**Exit criteria:** full application workflow is tenant-safe, auditable and reproducible.
+Exit criteria: full application workflow is tenant-safe, auditable and reproducible.
 
 ## M3 — Discovery and publication
 
 - [ ] Publication review and visibility lifecycle.
 - [ ] Search/query application contracts and bounded pagination.
 - [ ] Non-authoritative discovery projection and idempotent projection consumer.
-- [ ] Indexing adapter selected by composition; no search vendor dependency in domain.
+- [ ] Search/index adapter selected by composition; no search vendor dependency in domain.
 - [ ] Abuse, fraud, moderation and reporting integration.
 
-**Exit criteria:** discovery respects visibility, expiry, publication and trusted tenant scope.
+Exit criteria: discovery respects visibility, expiry, publication and trusted tenant scope.
 
 ## M4 — Deal handoff
 
@@ -49,7 +59,7 @@
 - [ ] Contract tests with numou-deal.
 - [ ] Participant and evidence references transferred only with explicit authorization.
 
-**Exit criteria:** retries cannot create duplicate deals and source opportunity history is preserved.
+Exit criteria: retries cannot create duplicate deals and source opportunity history is preserved.
 
 ## M5 — Production hardening
 
@@ -59,4 +69,4 @@
 - [ ] Observability, retention, export and deletion/anonymization policies.
 - [ ] CI, dependency and security scans; consumer compatibility checks.
 
-**Exit criteria:** independent build, migrations, contract tests and CI evidence; release readiness assessed separately.
+Exit criteria: independent build, migrations, contract tests and CI evidence; release readiness assessed separately.
