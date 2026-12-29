@@ -70,6 +70,9 @@ public final class EligibilityEvaluation {
         conflicts.put(declaration.reviewerSubjectId(), declaration);
         if (declaration.status() == ReviewerConflictDeclaration.Status.DECLARED) {
             votes.remove(declaration.reviewerSubjectId());
+            assessments.values().forEach(items ->
+                    items.removeIf(item -> item.reviewerSubjectId().equals(declaration.reviewerSubjectId())));
+            assessments.values().removeIf(List::isEmpty);
         }
         revision++;
     }
