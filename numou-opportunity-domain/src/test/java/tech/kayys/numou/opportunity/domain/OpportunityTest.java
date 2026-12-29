@@ -48,12 +48,15 @@ class OpportunityTest {
     @Test void requirementRevisionCreatesNewVersionAndRejectsDuplicates() {
         Opportunity opportunity = draft();
         opportunity.reviseRequirements(List.of(
-                new OpportunityRequirement("capital", "State intended funding range", false)), 0);
+                new OpportunityRequirement("capital", "State intended funding range", false)), NOW.plusSeconds(60), 0);
         assertEquals(2, opportunity.requirementsVersion());
         assertEquals(1, opportunity.revision());
+        assertEquals(1, opportunity.requirementsAtVersion(1).requirements().size());
+        assertEquals("experience", opportunity.requirementsAtVersion(1).requirements().getFirst().code());
+        assertEquals(NOW.plusSeconds(60), opportunity.requirementsAtVersion(2).effectiveAt());
         assertThrows(IllegalArgumentException.class, () -> opportunity.reviseRequirements(List.of(
                 new OpportunityRequirement("x", "First", true),
-                new OpportunityRequirement("x", "Duplicate", false)), 1));
+                new OpportunityRequirement("x", "Duplicate", false)), NOW.plusSeconds(120), 1));
         assertEquals(2, opportunity.requirementsVersion());
         assertTrue(opportunity.requirements().containsKey("capital"));
     }
