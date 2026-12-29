@@ -27,7 +27,7 @@ Implementation note: the first domain increment is committed. Maven execution ha
 
 - [x] Establish an independent Java 21 Maven reactor; shared Numou parent alignment remains pending until its published artifact and conventions are verified.
 - [x] Implement framework-free domain module with tenant-scoped Opportunity aggregate and explicit lifecycle.
-- [ ] Implement application module with ports/use cases and trusted context abstractions.
+- [x] Implement application module with tenant-scoped lookup, authorization and persistence ports for participation use cases.
 - [ ] Add application/contract tests for lifecycle, versioning, visibility and idempotency (domain-level lifecycle/versioning tests are present; application contracts are not yet implemented).
 - [ ] Keep domain free of framework and persistence dependencies.
 
@@ -35,8 +35,8 @@ Exit criteria: pure domain tests and architecture dependency checks pass.
 
 ## M2 — Participation and qualification
 
-- [ ] Expressions of interest, applications, invitations and responses.
-- [ ] Versioned requirements and eligibility snapshots.
+- [x] Add distinct expressions of interest, formal applications, invitations and response lifecycles.
+- [x] Pin application submissions to immutable opportunity requirement versions; eligibility evaluation remains open.
 - [ ] Evaluation records, decision rationale and conflict-of-interest disclosures.
 - [ ] Evidence references through Document and authorized Preneur projections.
 - [ ] Privacy and field-level disclosure policy integration.
