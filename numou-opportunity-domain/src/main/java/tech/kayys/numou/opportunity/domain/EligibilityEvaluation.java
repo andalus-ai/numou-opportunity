@@ -76,13 +76,17 @@ public final class EligibilityEvaluation {
     }
 
     public void castVote(UUID reviewerSubjectId, Vote vote, Instant at, long expectedRevision) {
+        castVote(reviewerSubjectId, vote, at, "", expectedRevision);
+    }
+
+    public void castVote(UUID reviewerSubjectId, Vote vote, Instant at, String rationale, long expectedRevision) {
         assertOpenAndRevision(expectedRevision);
         Objects.requireNonNull(reviewerSubjectId, "reviewerSubjectId");
         Objects.requireNonNull(vote, "vote");
         Objects.requireNonNull(at, "at");
         if (conflicted(reviewerSubjectId)) throw new IllegalStateException("Conflicted reviewer cannot vote");
         if (votes.containsKey(reviewerSubjectId)) throw new IllegalStateException("Reviewer has already voted");
-        votes.put(reviewerSubjectId, new ReviewerVote(reviewerSubjectId, vote, at, ""));
+        votes.put(reviewerSubjectId, new ReviewerVote(reviewerSubjectId, vote, at, rationale));
         revision++;
     }
 
