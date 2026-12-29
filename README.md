@@ -35,6 +35,8 @@ The lifecycle is configurable by opportunity type and policy profile. Conversion
 - ADR-001: docs/architecture/ADR-001-OPPORTUNITY-OWNERSHIP.md
 - Roadmap: docs/roadmap/ROADMAP.md
 
-## Status
+## Implementation status
 
-Documentation-only architecture baseline. No production implementation, persistence adapter, API, event publisher, Maven build or CI verification is claimed yet.
+M1 domain foundation is underway. The repository now contains a Java 21 Maven reactor and a framework-free `numou-opportunity-domain` module with typed identity, extensible opportunity type keys, visibility, versioned requirements, lifecycle transitions and immutable history views.
+
+The domain module does not yet implement applications, expressions of interest, invitations, evaluation, persistence, APIs, event publishing, authorization or downstream Deal handoff. No successful Maven build or test run is claimed yet.
