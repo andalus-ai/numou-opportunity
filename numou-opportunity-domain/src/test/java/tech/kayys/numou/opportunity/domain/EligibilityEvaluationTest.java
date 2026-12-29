@@ -77,6 +77,13 @@ class EligibilityEvaluationTest {
                 reviewerB, EligibilityEvaluation.Vote.QUALIFIED, NOW, 0));
     }
 
+    @Test void conflictCannotBeClearedWithoutPriorDeclaration() {
+        var evaluation = evaluation();
+        assertThrows(IllegalStateException.class, () -> evaluation.declareConflict(
+                new ReviewerConflictDeclaration(reviewerA,
+                        ReviewerConflictDeclaration.Status.CLEARED_BY_AUTHORIZED_REVIEW, "Reviewed", NOW), 0));
+    }
+
     @Test void assessmentCannotReferenceUnpinnedCriterion() {
         var evaluation = evaluation();
         assertThrows(IllegalArgumentException.class, () -> evaluation.assess(
