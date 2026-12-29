@@ -23,11 +23,15 @@ public final class EligibilityEvaluationService {
         this.authorization = Objects.requireNonNull(authorization, "authorization");
     }
 
-    public EligibilityEvaluation start(UUID tenantId, tech.kayys.numou.opportunity.domain.OpportunityApplicationId applicationId,
+    public EligibilityEvaluation start(UUID tenantId, UUID actorId,
+            tech.kayys.numou.opportunity.domain.OpportunityApplicationId applicationId,
             int requiredVotes, int approvalsRequired) {
         OpportunityApplication application = applications.findById(tenantId, applicationId)
                 .orElseThrow(() -> new IllegalArgumentException("Application not found"));
         if (!tenantId.equals(application.tenantId())) throw new SecurityException("Tenant context mismatch");
+        if (!authorization.mayStartEvaluation(actorId, application)) {
+            throw new SecurityException("Subject is not authorized to start eligibility evaluation");
+        }
         Opportunity opportunity = opportunities.findById(tenantId, application.opportunityId())
                 .orElseThrow(() -> new IllegalArgumentException("Opportunity not found"));
         if (!tenantId.equals(opportunity.tenantId())) throw new SecurityException("Tenant context mismatch");
