@@ -42,7 +42,7 @@ class OpportunityParticipationCommandServiceTest {
         var store = new CountingStore();
         var executor = new InMemoryExecutor();
         var service = commandService(opportunity, store, executor);
-        var result = service.submitApplication(command(opportunity, "application-1", "sha256:application"),
+        var result = service.submitApplication(command(opportunity, "application-1", "sha256:application", "opportunity.submit-application"),
                 opportunity.id(), null, ParticipantCapacity.of("founder"), 1, "I will lead operations.");
 
         assertEquals(1, result.value().requirementsVersion());
@@ -56,7 +56,7 @@ class OpportunityParticipationCommandServiceTest {
         var store = new CountingStore();
         var executor = new InMemoryExecutor();
         var service = commandService(opportunity, store, executor);
-        var result = service.invite(command(opportunity, "invite-1", "sha256:invite"),
+        var result = service.invite(command(opportunity, "invite-1", "sha256:invite", "opportunity.invite"),
                 opportunity.id(), participant, ParticipantCapacity.of("advisor"), NOW.plusSeconds(3600));
 
         assertEquals(owner, result.value().inviterSubjectId());
@@ -84,7 +84,11 @@ class OpportunityParticipationCommandServiceTest {
     }
 
     private CommandEnvelope command(Opportunity opportunity, String key, String fingerprint) {
-        return new CommandEnvelope(UUID.randomUUID(), tenant, owner, "opportunity.express-interest",
+        return command(opportunity, key, fingerprint, "opportunity.express-interest");
+    }
+
+    private CommandEnvelope command(Opportunity opportunity, String key, String fingerprint, String commandType) {
+        return new CommandEnvelope(UUID.randomUUID(), tenant, owner, commandType,
                 "opportunity", opportunity.id().value().toString(), key, fingerprint, opportunity.revision(),
                 NOW.plusSeconds(5), null, null);
     }
