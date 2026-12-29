@@ -27,7 +27,10 @@ class OpportunityCommandExecutorTest {
             tx.appendOutbox(event(command));
             return "stored-result";
         });
-        var retry = executor.execute(command, String.class, tx -> {
+        var retryCommand = new CommandEnvelope(UUID.randomUUID(), command.tenantId(), command.actorId(),
+                command.commandType(), command.aggregateType(), command.aggregateId(), command.idempotencyKey(),
+                command.payloadFingerprint(), command.expectedAggregateRevision(), command.occurredAt(), null, null);
+        var retry = executor.execute(retryCommand, String.class, tx -> {
             calls.incrementAndGet();
             return "should-not-run";
         });
@@ -35,6 +38,7 @@ class OpportunityCommandExecutorTest {
         assertEquals("stored-result", first.value());
         assertFalse(first.replayed());
         assertTrue(retry.replayed());
+        assertEquals(first.commandId(), retry.commandId());
         assertEquals(first.value(), retry.value());
         assertEquals(1, calls.get());
         assertEquals(1, executor.auditCount);
@@ -81,10 +85,8 @@ class OpportunityCommandExecutorTest {
                 c.correlationId(), c.causationId(), c.occurredAt());
     }
 
-    private static final class IdempotencyConflictException extends RuntimeException { }
-
     private static final class InMemoryExecutor implements OpportunityCommandExecutor {
-        private record Stored(String commandType, String aggregateType, String aggregateId,
+        private record Stored(UUID commandId, String commandType, String aggregateType, String aggregateId,
                               String fingerprint, Class<?> resultType, Object result) { }
         private final Map<String, Stored> receipts = new HashMap<>();
         int auditCount;
@@ -100,9 +102,9 @@ class OpportunityCommandExecutorTest {
                         || !existing.aggregateId().equals(envelope.aggregateId())
                         || !existing.fingerprint().equals(envelope.payloadFingerprint())
                         || !existing.resultType().equals(resultType)) {
-                    throw new IdempotencyConflictException();
+                    throw new IdempotencyConflictException("Idempotency key was reused with different command content");
                 }
-                return new CommandResult<>(envelope.commandId(), (T) existing.result(), true);
+                return new CommandResult<>(existing.commandId(), (T) existing.result(), true);
             }
 
             var pendingAudit = new java.util.ArrayList<AuditRecord>();
@@ -112,7 +114,7 @@ class OpportunityCommandExecutorTest {
                 @Override public void appendOutbox(OutboxMessage message) { pendingOutbox.add(message); }
             };
             T result = work.execute(tx);
-            receipts.put(key, new Stored(envelope.commandType(), envelope.aggregateType(), envelope.aggregateId(),
+            receipts.put(key, new Stored(envelope.commandId(), envelope.commandType(), envelope.aggregateType(), envelope.aggregateId(),
                     envelope.payloadFingerprint(), resultType, result));
             auditCount += pendingAudit.size();
             outboxCount += pendingOutbox.size();
