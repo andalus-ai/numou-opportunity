@@ -13,9 +13,10 @@ An opportunity is not necessarily an investment offer, security, product listing
 | Person and organization identity | Identity | References stable subject IDs |
 | Professional, investor and advisor profiles | Preneur | Reads authorized profile projections |
 | Social graph, posts, feeds, comments and communities | Social | May link to an opportunity; does not own it |
-| Business opportunity lifecycle | Opportunity | Canonical owner |
-| Commercial product/service listings and storefronts | Commerce / Marketplace | Opportunity may reference a commercial offering |
-| Deal room, negotiation, due diligence and deal terms | Deal | Receives an explicit conversion/handoff |
+| Business-formation opportunity lifecycle | Opportunity | Canonical owner |
+| Customer leads, sales pipeline and customer opportunities | Customer/CRM | Separate pipeline; explicit referral only when a business-formation opportunity emerges |
+| Commercial offerings, seller listings, storefronts, carts and checkout | Commerce / Marketplace | Opportunity may reference a commercial offering; no listing or checkout ownership |
+| Deal room, negotiation, due diligence and deal terms | Deal | Receives explicit conversion/handoff |
 | Multi-party partnership relationship | Partnership | Receives accepted participant/party references when formed |
 | Business undertaking lifecycle | Venture | May be created or linked after an approved handoff |
 | Legal agreement and obligations | Contract | May be created downstream |
@@ -27,19 +28,19 @@ An opportunity is not necessarily an investment offer, security, product listing
 
 ## 3. Marketplace boundary
 
-Numou Marketplace is a transactional marketplace capability: storefronts, seller listings for canonical offerings, discovery projections, carts, checkout coordination and seller-scoped orders.
+The current Numou Marketplace repository owns seller listings, storefront presentation/lifecycle, discovery metadata and projections, buyer carts and checkout coordination. Its discovery service is designed around normalized text/category/seller filters and published/visible commercial listings. Discovery cards are non-authoritative projections; canonical offering, pricing, inventory and seller identity remain with their owning capabilities.
 
-Numou Opportunity is a business formation and participation pipeline: opportunity briefs, requirements, eligibility, applications, expressions of interest, screening, evaluation, shortlisting and handoff.
+Numou Opportunity is a different bounded context: it owns business-formation opportunity briefs, requirements, eligibility, expressions of interest, applications, invitations, screening, evaluation, shortlisting and conversion/handoff.
 
-A business opportunity may be discoverable in Preneur without being a sellable product. Marketplace may expose a product/service listing that is relevant to an opportunity, but the two capabilities must not share aggregate ownership or conflate checkout with opportunity application.
+A business opportunity may be discoverable in Preneur without being a sellable product. Marketplace may expose a product/service listing relevant to an opportunity, but the two capabilities must not share aggregate ownership or conflate checkout with opportunity application.
 
-If Marketplace currently contains generic "demand, matching, offer orchestration" language or code, audit it before moving or duplicating anything. Retain transactional commerce invariants in Marketplace; assign business-formation opportunity invariants to Opportunity. Record migration decisions in the Numou capability matrix.
+Do not move Marketplace discovery wholesale into Opportunity. If a future shared discovery infrastructure is justified, extract only generic search/indexing infrastructure with an explicit platform owner; each domain remains authoritative for its own query semantics, visibility and lifecycle.
 
 ## 4. Customer CRM boundary
 
-Customer/CRM may own customer leads, sales pipeline, customer interactions, segmentation and customer 360. Opportunity must not become a duplicate CRM lead/opportunity pipeline.
+The Numou capability matrix assigns customer leads, CRM, sales opportunities, segmentation, customer interactions and customer 360 to Customer/CRM. Opportunity must not become a duplicate CRM sales pipeline.
 
-Use Opportunity when the subject is a multi-party business undertaking or a structured opening to form a business relationship. Use CRM when the subject is acquiring or managing a customer relationship or selling to a customer. If a customer lead becomes a business partnership opportunity, create an explicit handoff with provenance rather than reusing one aggregate across domains.
+Use Opportunity when the subject is a multi-party business undertaking or a structured opening to form a business relationship. Use CRM when the subject is acquiring/managing a customer relationship or selling to a customer. A CRM opportunity can be referred into Opportunity only through an explicit, provenance-preserving handoff when its nature changes into a business-formation opportunity. Do not reuse one aggregate across both contexts.
 
 ## 5. Non-ownership and safeguards
 
