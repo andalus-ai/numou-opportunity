@@ -23,10 +23,12 @@ Audit limitation: this is a documentation and public-contract review, not a comp
 
 ## M1 — Domain foundation
 
-- [ ] Align Java 21 / shared Numou Maven parent and independent reactor.
-- [ ] Implement domain module with tenant-scoped Opportunity aggregate and explicit lifecycle.
+Implementation note: the first domain increment is committed. Maven execution has not yet been verified in this environment; the remaining M1 items are still open.
+
+- [x] Establish an independent Java 21 Maven reactor; shared Numou parent alignment remains pending until its published artifact and conventions are verified.
+- [x] Implement framework-free domain module with tenant-scoped Opportunity aggregate and explicit lifecycle.
 - [ ] Implement application module with ports/use cases and trusted context abstractions.
-- [ ] Add application/contract tests for lifecycle, versioning, visibility and idempotency.
+- [ ] Add application/contract tests for lifecycle, versioning, visibility and idempotency (domain-level lifecycle/versioning tests are present; application contracts are not yet implemented).
 - [ ] Keep domain free of framework and persistence dependencies.
 
 Exit criteria: pure domain tests and architecture dependency checks pass.
