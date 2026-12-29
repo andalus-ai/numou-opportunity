@@ -57,7 +57,7 @@ Exit criteria: full application workflow is tenant-safe, auditable and reproduci
 - [x] Add PostgreSQL adapter module with tenant-scoped JDBC transaction runner, durable command receipt executor, audit writer and outbox writer.
 - [x] Add PostgreSQL migration baseline with forced row-level tenant isolation for command receipts, audit and outbox.
 - [x] Implement tenant-scoped JDBC aggregate repositories for Opportunity, participation and eligibility evaluation; repositories enlist through the shared transaction runner.
-- [ ] Implement production codecs with invariant-preserving aggregate rehydration and verify executor/repository composition.
+- [x] Add explicit Opportunity persistence state and invariant-checked reconstitution; provide a schema-versioned Jackson JSON codec and round-trip tests.\n- [ ] Add invariant-preserving persistence state and production codecs for expressions of interest, applications, invitations and eligibility evaluations.\n- [ ] Verify executor/repository composition and command-level atomicity.
 - [x] Add idempotent command facade for expression-of-interest, application and invitation creation, with audit and versioned outbox records.
 - [ ] Add participation transition command idempotency and optimistic concurrency persistence constraints.
 - [ ] Add outbox relay, retry/backoff, poison-message handling, metrics and reconciliation.
@@ -90,7 +90,7 @@ Exit criteria: retries cannot create duplicate deals and source opportunity hist
 - [x] Initial PostgreSQL command-reliability persistence adapter and migration baseline.
 - [x] Aggregate-specific JDBC repository adapters and tenant-isolated aggregate migration baseline.
 - [x] PostgreSQL 16 PostgreSQL service verification of Flyway migrations, runtime-role RLS isolation and optimistic revision rejection.
-- [ ] Production aggregate codecs with invariant-preserving rehydration; outbox relay and broker integration.
+- [x] Production Opportunity codec with invariant-preserving rehydration and schema-version validation.\n- [ ] Production codecs for participation and eligibility aggregates; outbox relay and broker integration.
 - [ ] Transactional outbox/inbox and operational recovery.
 - [ ] Tenant isolation, authorization and privacy tests.
 - [ ] Observability, retention, export and deletion/anonymization policies.
