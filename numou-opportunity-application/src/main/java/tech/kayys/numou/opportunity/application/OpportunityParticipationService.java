@@ -67,7 +67,7 @@ public final class OpportunityParticipationService {
     private Opportunity loadOpenOpportunity(UUID tenantId, OpportunityId opportunityId) {
         Objects.requireNonNull(tenantId, "tenantId");
         Objects.requireNonNull(opportunityId, "opportunityId");
-        Opportunity opportunity = opportunities.findById(tenantId.toString(), opportunityId)
+        Opportunity opportunity = opportunities.findById(tenantId, opportunityId)
                 .orElseThrow(() -> new IllegalArgumentException("Opportunity not found"));
         if (!tenantId.equals(opportunity.tenantId())) throw new SecurityException("Tenant context mismatch");
         if (opportunity.status() != OpportunityStatus.RECEIVING_INTEREST) {
