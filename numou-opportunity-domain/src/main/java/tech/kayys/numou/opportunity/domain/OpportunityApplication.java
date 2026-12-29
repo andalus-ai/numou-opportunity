@@ -40,12 +40,6 @@ public final class OpportunityApplication {
     }
 
     public static OpportunityApplication submit(OpportunityApplicationId id, UUID tenantId,
-            UUID opportunityIdNotUsed, UUID applicantSubjectId, UUID representedOrganizationId,
-            ParticipantCapacity capacity, long requirementsVersion, String statement, Instant at) {
-        throw new UnsupportedOperationException("Use submit with OpportunityId");
-    }
-
-    public static OpportunityApplication submit(OpportunityApplicationId id, UUID tenantId,
             OpportunityId opportunityId, UUID applicantSubjectId, UUID representedOrganizationId,
             ParticipantCapacity capacity, long requirementsVersion, String statement, Instant at) {
         return new OpportunityApplication(id, tenantId, opportunityId, applicantSubjectId,
