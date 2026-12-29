@@ -95,7 +95,17 @@ Opportunity discovery is a domain query over business-formation opportunities, n
 
 Search/index adapters are replaceable infrastructure. Do not depend on Marketplace's commercial listing aggregate or make Marketplace a runtime dependency solely to reuse its search technology.
 
-## 6. Reliability and security
+## 6. Command transaction and event delivery
+
+- All externally retriable mutations enter through an application command boundary with trusted tenant and actor context, command ID, tenant-scoped idempotency key, canonical payload fingerprint, aggregate target and expected revision.
+- Reusing an idempotency key with a different command type, target or payload fingerprint is a conflict, not a second execution.
+- The command executor must atomically commit aggregate writes, an idempotency receipt, audit records and outbox messages. Repository adapters used inside the command callback must enlist in the same transaction.
+- A retry with the same tenant/key/fingerprint returns the original command receipt and result without re-running the use case.
+- Audit records contain actor, tenant, aggregate, action, revision and time; they must not duplicate sensitive application statements, reviewer rationale or evidence contents.
+- Outbox messages carry stable event IDs, schema versions, tenant/aggregate identity, correlation/causation metadata and minimal references. Event delivery is at-least-once; consumers deduplicate through an inbox or equivalent unique event constraint.
+- The current command facade covers eligibility evaluation operations only. Participation commands, production transaction adapters, outbox relay and broker integration remain subsequent work.
+
+## 7. Reliability and security
 
 - Use tenant-scoped unique idempotency keys for application submission, invitation responses and conversion.
 - Use optimistic concurrency for aggregate mutations.
