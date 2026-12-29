@@ -61,6 +61,10 @@ public final class EligibilityEvaluation {
         assertOpenAndRevision(expectedRevision);
         Objects.requireNonNull(declaration, "declaration");
         ReviewerConflictDeclaration existing = conflicts.get(declaration.reviewerSubjectId());
+        if (declaration.status() == ReviewerConflictDeclaration.Status.CLEARED_BY_AUTHORIZED_REVIEW
+                && (existing == null || existing.status() != ReviewerConflictDeclaration.Status.DECLARED)) {
+            throw new IllegalStateException("No active conflict exists to clear");
+        }
         if (existing != null && existing.status() == ReviewerConflictDeclaration.Status.DECLARED
                 && declaration.status() == ReviewerConflictDeclaration.Status.DECLARED) {
             throw new IllegalStateException("Active conflict is already declared");
