@@ -43,6 +43,7 @@ public final class EligibilityEvaluationService {
             CriterionAssessment assessment, long expectedRevision) {
         EligibilityEvaluation evaluation = load(tenantId, evaluationId);
         requireReviewer(reviewerId, evaluation);
+        if (!reviewerId.equals(assessment.reviewerSubjectId())) throw new SecurityException("Assessment reviewer does not match actor");
         evaluation.assess(assessment, expectedRevision);
         return evaluations.save(evaluation);
     }
@@ -50,7 +51,6 @@ public final class EligibilityEvaluationService {
     public EligibilityEvaluation declareConflict(UUID tenantId, UUID evaluationId, UUID reviewerId,
             String rationale, Instant at, long expectedRevision) {
         EligibilityEvaluation evaluation = load(tenantId, evaluationId);
-        if (!reviewerId.equals(reviewerId)) throw new SecurityException("Reviewer identity is required");
         evaluation.declareConflict(new ReviewerConflictDeclaration(reviewerId,
                 ReviewerConflictDeclaration.Status.DECLARED, rationale, at), expectedRevision);
         return evaluations.save(evaluation);
