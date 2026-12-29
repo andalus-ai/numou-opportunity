@@ -12,6 +12,20 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: opportunity
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d opportunity"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,4 +36,8 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Verify reactor
+        env:
+          OPPORTUNITY_TEST_DATABASE_URL: jdbc:postgresql://localhost:5432/opportunity
+          OPPORTUNITY_TEST_DATABASE_USER: postgres
+          OPPORTUNITY_TEST_DATABASE_PASSWORD: postgres
         run: mvn --batch-mode --no-transfer-progress verify
