@@ -55,6 +55,7 @@ public final class EligibilityEvaluationService {
     public EligibilityEvaluation declareConflict(UUID tenantId, UUID evaluationId, UUID reviewerId,
             String rationale, Instant at, long expectedRevision) {
         EligibilityEvaluation evaluation = load(tenantId, evaluationId);
+        requireReviewer(reviewerId, evaluation);
         evaluation.declareConflict(new ReviewerConflictDeclaration(reviewerId,
                 ReviewerConflictDeclaration.Status.DECLARED, rationale, at), expectedRevision);
         return evaluations.save(evaluation);
