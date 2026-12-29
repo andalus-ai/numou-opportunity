@@ -29,7 +29,6 @@
     </dependencyManagement>
     <build>
         <plugins>
-            <plugins>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
@@ -42,7 +41,6 @@
                     <version>3.5.2</version>
                     <configuration><useModulePath>false</useModulePath></configuration>
                 </plugin>
-            </plugins>
         </plugins>
     </build>
 </project>
