@@ -14,29 +14,29 @@ import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
+import org.junit.jupiter.api.Assumptions;
 import org.postgresql.ds.PGSimpleDataSource;
 
-@Testcontainers(disabledWithoutDocker = true)
 class JdbcAggregateRepositoryPostgresTest {
-    @Container
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
-            .withDatabaseName("opportunity")
-            .withUsername("postgres")
-            .withPassword("postgres");
+    private static String jdbcUrl;
+    private static String adminUser;
+    private static String adminPassword;
 
     @BeforeAll
     static void migrateAndPrepareRuntimeRole() throws Exception {
+        jdbcUrl = System.getenv("OPPORTUNITY_TEST_DATABASE_URL");
+        adminUser = System.getenv().getOrDefault("OPPORTUNITY_TEST_DATABASE_USER", "postgres");
+        adminPassword = System.getenv().getOrDefault("OPPORTUNITY_TEST_DATABASE_PASSWORD", "postgres");
+        Assumptions.assumeTrue(jdbcUrl != null && !jdbcUrl.isBlank(),
+                "Set OPPORTUNITY_TEST_DATABASE_URL to run PostgreSQL integration tests");
+
         Flyway.configure()
-                .dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
+                .dataSource(jdbcUrl, adminUser, adminPassword)
                 .locations("classpath:db/migration")
                 .load()
                 .migrate();
 
-        try (Connection connection = DriverManager.getConnection(
-                POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+        try (Connection connection = DriverManager.getConnection(jdbcUrl, adminUser, adminPassword);
              Statement statement = connection.createStatement()) {
             statement.execute("""
                     DO $$
@@ -90,7 +90,7 @@ class JdbcAggregateRepositoryPostgresTest {
 
     private static DataSource runtimeDataSource() {
         PGSimpleDataSource dataSource = new PGSimpleDataSource();
-        dataSource.setURL(POSTGRES.getJdbcUrl());
+        dataSource.setURL(jdbcUrl);
         dataSource.setUser("opportunity_runtime");
         dataSource.setPassword("runtime-secret");
         return dataSource;
