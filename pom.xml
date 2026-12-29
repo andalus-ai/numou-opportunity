@@ -16,6 +16,7 @@
     </properties>
     <modules>
         <module>numou-opportunity-domain</module>
+        <module>numou-opportunity-application</module>
     </modules>
     <dependencyManagement>
         <dependencies>
