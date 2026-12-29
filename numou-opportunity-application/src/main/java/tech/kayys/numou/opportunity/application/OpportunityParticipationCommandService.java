@@ -1,5 +1,6 @@
 package tech.kayys.numou.opportunity.application;
 
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
@@ -32,7 +33,8 @@ public final class OpportunityParticipationCommandService {
     public CommandResult<ExpressionOfInterest> expressInterest(CommandEnvelope command,
             OpportunityId opportunityId, ParticipantCapacity capacity) {
         command.requireTarget(OPPORTUNITY, opportunityId.value().toString(), "opportunity.express-interest");
-        return execute(command, EXPRESSION, "opportunity.expression_of_interest.created.v1",
+        return execute(command, EXPRESSION, ExpressionOfInterest.class,
+                "opportunity.expression_of_interest.created.v1",
                 () -> delegate.expressInterest(command.tenantId(), opportunityId, command.actorId(),
                         capacity, command.occurredAt()),
                 value -> value.id().value().toString(), ExpressionOfInterest::revision,
@@ -43,7 +45,8 @@ public final class OpportunityParticipationCommandService {
             OpportunityId opportunityId, UUID representedOrganizationId, ParticipantCapacity capacity,
             long requirementsVersion, String statement) {
         command.requireTarget(OPPORTUNITY, opportunityId.value().toString(), "opportunity.submit-application");
-        return execute(command, APPLICATION, "opportunity.application.submitted.v1",
+        return execute(command, APPLICATION, OpportunityApplication.class,
+                "opportunity.application.submitted.v1",
                 () -> delegate.submitApplication(command.tenantId(), opportunityId, command.actorId(),
                         representedOrganizationId, capacity, requirementsVersion, statement,
                         command.occurredAt()),
@@ -53,41 +56,32 @@ public final class OpportunityParticipationCommandService {
 
     public CommandResult<OpportunityInvitation> invite(CommandEnvelope command,
             OpportunityId opportunityId, UUID inviteeSubjectId, ParticipantCapacity proposedCapacity,
-            java.time.Instant expiresAt) {
+            Instant expiresAt) {
         command.requireTarget(OPPORTUNITY, opportunityId.value().toString(), "opportunity.invite");
-        return execute(command, INVITATION, "opportunity.invitation.issued.v1",
+        return execute(command, INVITATION, OpportunityInvitation.class,
+                "opportunity.invitation.issued.v1",
                 () -> delegate.invite(command.tenantId(), opportunityId, command.actorId(), inviteeSubjectId,
                         proposedCapacity, command.occurredAt(), expiresAt),
                 value -> value.id().value().toString(), OpportunityInvitation::revision,
                 value -> value.status().name());
     }
 
-    private <T> CommandResult<T> execute(CommandEnvelope command, String aggregateType, String eventType,
-            java.util.function.Supplier<T> operation, Function<T, String> aggregateId,
+    private <T> CommandResult<T> execute(CommandEnvelope command, String aggregateType, Class<T> resultType,
+            String eventType, java.util.function.Supplier<T> operation, Function<T, String> aggregateId,
             ToLongFunction<T> revision, Function<T, String> status) {
-        return commands.execute(command, resultClass(aggregateType), transaction -> {
+        return commands.execute(command, resultType, transaction -> {
             T result = operation.get();
             String id = aggregateId.apply(result);
             long aggregateRevision = revision.applyAsLong(result);
             transaction.appendAudit(new AuditRecord(UUID.randomUUID(), command.commandId(), command.tenantId(),
                     command.actorId(), aggregateType, id, command.commandType(), 0, aggregateRevision,
                     command.occurredAt()));
-            String payload = "{\\"participationId\\":\\"" + id + "\\",\\"opportunityId\\":\\"
-                    + command.aggregateId() + "\\",\\"status\\":\\"" + status.apply(result) + "\\"}";
+            String payload = "{\"participationId\":\"" + id + "\",\"opportunityId\":\""
+                    + command.aggregateId() + "\",\"status\":\"" + status.apply(result) + "\"}";
             transaction.appendOutbox(new OutboxMessage(command.commandId(), command.commandId(),
                     command.tenantId(), aggregateType, id, eventType, 1, payload,
                     command.correlationId(), command.causationId(), command.occurredAt()));
             return result;
         });
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> Class<T> resultClass(String aggregateType) {
-        return (Class<T>) switch (aggregateType) {
-            case EXPRESSION -> ExpressionOfInterest.class;
-            case APPLICATION -> OpportunityApplication.class;
-            case INVITATION -> OpportunityInvitation.class;
-            default -> throw new IllegalArgumentException("Unsupported participation aggregate type");
-        };
     }
 }
