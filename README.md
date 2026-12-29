@@ -1,49 +1,39 @@
 # Numou Opportunity
 
-Numou Opportunity is a neutral business-opportunity lifecycle capability for sourcing, publishing, discovering, qualifying, evaluating and progressing opportunities that may result in a deal, partnership, venture, project or another business outcome.
+Numou Opportunity is a neutral business-formation opportunity lifecycle capability for sourcing, publishing, discovering, qualifying, evaluating and progressing opportunities that may result in a deal, partnership, venture, project or another business outcome.
 
-It is designed for Syirkah Preneur, but is not Syirkah-specific. It must support Sharia and non-Sharia business contexts through configurable policy references and integrations, without embedding a single commercial or jurisprudential model in its core.
+It is designed for Syirkah Preneur, but is not Syirkah-specific. It supports Sharia and non-Sharia business contexts through configurable policy references and integrations, without embedding a single commercial or jurisprudential model in its core.
+
+## Canonical distinction
+
+Opportunity owns business-formation opportunities: openings to find investors, co-founders, operating partners, specialist contributors, suppliers, customers, advisors, asset contributors or collaborators for a defined undertaking.
+
+It is not:
+- A CRM sales opportunity or customer lead (Customer/CRM).
+- A product/service listing, storefront, cart or checkout flow (Marketplace/Commerce).
+- A deal room or negotiation record (Deal).
+- A durable partnership or venture record (Partnership/Venture).
 
 ## Ownership
 
-Opportunity owns:
-- Opportunity identity, purpose, scope, classification and lifecycle.
-- Opportunity briefs, requirements, eligibility criteria and participation conditions.
-- Opportunity publication and visibility state.
-- Expressions of interest, applications, invitations and responses.
-- Qualification, evaluation, screening and selection records.
-- Opportunity-specific participant pipeline and decision history.
-- Structured opportunity data such as funding need, requested capabilities, location, stage, timeline and expected outcomes, with provenance and visibility controls.
-- Conversion/handoff requests to Deal, Partnership, Venture, Project or another owning capability.
+Opportunity owns opportunity identity, purpose, scope, classification, lifecycle, briefs, requirements, eligibility, publication, expressions of interest, applications, invitations, evaluation, selection, participant pipeline and conversion/handoff requests.
 
-Opportunity does not own:
-- Canonical people, organization or identity records (Identity).
-- Professional/investor/advisor profiles and evidence-backed career claims (Preneur).
-- Generic social graph, feed, posts, comments or communities (Social).
-- Product/service catalogs, seller storefronts, buyer carts, checkout or commercial orders (Commerce/Marketplace).
-- Deal negotiation, due diligence workspace, deal terms or deal execution (Deal).
-- Partnership relationships, participation rights or partnership lifecycle (Partnership).
-- Venture identity and lifecycle (Venture).
-- Contract legal obligations and execution (Contract).
-- Accounting, investment custody, payment execution, escrow, wallet, capital ledger or settlement (Finance).
-- Project execution, tasks or milestones (Project).
-- Authorization policy, credentials or tenant lifecycle (Security/Core).
+Opportunity does not own canonical identity (Identity); professional profiles (Preneur); social graph (Social); customer leads and sales pipeline (Customer/CRM); commercial offerings, storefronts, carts or orders (Commerce/Marketplace); deal negotiation (Deal); partnership lifecycle (Partnership); venture lifecycle (Venture); legal obligations (Contract); accounting, custody, payment or settlement (Finance); project execution (Project); or authorization and tenant lifecycle (Security/Core).
 
 ## Lifecycle
 
-Typical progression:
+Draft → Review → Published → Receiving Interest → Screening → Shortlisted → Referred to Deal / Converted / Fulfilled / Withdrawn / Rejected / Expired / Closed.
 
-Draft → Review → Published → Receiving Interest → Screening → Shortlisted → In Discussion / Referred to Deal → Converted / Fulfilled / Withdrawn / Rejected / Expired / Closed.
-
-The lifecycle must be configurable by opportunity type and policy profile. Not every opportunity follows every state, and conversion is an explicit handoff—not an implicit creation of a deal or venture.
+The lifecycle is configurable by opportunity type and policy profile. Conversion is an explicit handoff—not an implicit creation of a deal or venture.
 
 ## Start here
 
-- [Contributor guidance](AGENTS.md)
-- [Domain boundaries](docs/architecture/DOMAIN-BOUNDARIES.md)
-- [Domain model and lifecycle](docs/architecture/DOMAIN-MODEL-AND-LIFECYCLE.md)
-- [Integration contracts](docs/architecture/INTEGRATION-CONTRACTS.md)
-- [Roadmap](docs/roadmap/ROADMAP.md)
+- Contributor guidance: AGENTS.md
+- Domain boundaries: docs/architecture/DOMAIN-BOUNDARIES.md
+- Domain model and lifecycle: docs/architecture/DOMAIN-MODEL-AND-LIFECYCLE.md
+- Integration contracts: docs/architecture/INTEGRATION-CONTRACTS.md
+- ADR-001: docs/architecture/ADR-001-OPPORTUNITY-OWNERSHIP.md
+- Roadmap: docs/roadmap/ROADMAP.md
 
 ## Status
 
