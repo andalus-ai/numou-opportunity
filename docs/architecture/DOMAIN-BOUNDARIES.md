@@ -59,5 +59,7 @@ Use Opportunity when the subject is a multi-party business undertaking or a stru
 4. One subject may have multiple contextual roles; each application records the capacity in which the subject applies.
 5. Requirements and eligibility criteria are versioned; applications are evaluated against the version that applied when submitted, unless an explicit re-evaluation is recorded.
 6. Screening and selection decisions carry actor, timestamp, rationale, evidence references and policy version where relevant.
+7. Eligibility evaluations are pinned to the application requirement version; evidence is referenced, never stored as binary content here. Conflicted reviewers cannot contribute assessments or votes. Qualification is distinct from application acceptance.
+8. A reviewer quorum and approval threshold are explicit evaluation policy inputs; they do not imply a deal, funding commitment, partnership or contract.
 7. Conversion/handoff is explicit, idempotent and traceable; source opportunity history remains preserved.
 8. Withdrawal, rejection, expiry, pause and closure do not erase historical records.
