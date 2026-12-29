@@ -63,6 +63,12 @@ Use versioned, tenant-scoped events with stable event IDs and correlation/causat
 - opportunity.application_shortlisted.v1
 - opportunity.application_rejected.v1
 - opportunity.invitation_responded.v1
+- eligibility_evaluation.started.v1
+- eligibility_evaluation.assessment_recorded.v1
+- eligibility_evaluation.conflict_declared.v1
+- eligibility_evaluation.conflict_cleared.v1
+- eligibility_evaluation.vote_cast.v1
+- eligibility_evaluation.finalized.v1
 - opportunity.closed.v1
 - opportunity.conversion_requested.v1
 - opportunity.converted.v1
