@@ -89,7 +89,8 @@ Exit criteria: retries cannot create duplicate deals and source opportunity hist
 
 - [x] Initial PostgreSQL command-reliability persistence adapter and migration baseline.
 - [x] Aggregate-specific JDBC repository adapters and tenant-isolated aggregate migration baseline.
-- [ ] Production codecs, migration integration tests and real PostgreSQL concurrency/RLS tests.
+- [x] PostgreSQL 16 Testcontainers verification of Flyway migrations, runtime-role RLS isolation and optimistic revision rejection.
+- [ ] Production aggregate codecs with invariant-preserving rehydration; outbox relay and broker integration.
 - [ ] Transactional outbox/inbox and operational recovery.
 - [ ] Tenant isolation, authorization and privacy tests.
 - [ ] Observability, retention, export and deletion/anonymization policies.
