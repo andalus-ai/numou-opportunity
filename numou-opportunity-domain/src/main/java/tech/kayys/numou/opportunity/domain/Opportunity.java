@@ -161,6 +161,76 @@ public final class Opportunity {
         return value.strip();
     }
 
+
+    /** Reconstitutes persisted state while re-validating aggregate invariants. */
+    public static Opportunity reconstitute(OpportunityState state) {
+        Objects.requireNonNull(state, "state");
+        if (state.requirementHistory().isEmpty()) {
+            throw new IllegalArgumentException("Opportunity requirement history is required");
+        }
+        OpportunityRequirementSet first = state.requirementHistory().get(0);
+        if (first.version() != 1 || !first.effectiveAt().equals(state.createdAt())) {
+            throw new IllegalArgumentException("Invalid initial requirement snapshot");
+        }
+        long expectedVersion = 1;
+        Instant previousEffectiveAt = first.effectiveAt();
+        for (OpportunityRequirementSet snapshot : state.requirementHistory()) {
+            if (snapshot.version() != expectedVersion++ || snapshot.effectiveAt().isBefore(previousEffectiveAt)) {
+                throw new IllegalArgumentException("Non-contiguous or unordered requirement history");
+            }
+            previousEffectiveAt = snapshot.effectiveAt();
+        }
+        if (state.requirementHistory().size() != state.requirementsVersion()
+                || state.requirementHistory().get(state.requirementHistory().size() - 1).version()
+                    != state.requirementsVersion()) {
+            throw new IllegalArgumentException("Current requirements version does not match history");
+        }
+        OpportunityRequirementSet current = state.requirementHistory().get(state.requirementHistory().size() - 1);
+        if (!current.requirements().equals(state.requirements())) {
+            throw new IllegalArgumentException("Current requirements differ from latest snapshot");
+        }
+        long previousTransitionRevision = 0;
+        OpportunityStatus lastStatus = OpportunityStatus.DRAFT;
+        for (OpportunityTransition transition : state.transitions()) {
+            if (transition.revision() <= previousTransitionRevision
+                    || transition.revision() > state.revision()
+                    || transition.from() != lastStatus) {
+                throw new IllegalArgumentException("Invalid opportunity transition history");
+            }
+            previousTransitionRevision = transition.revision();
+            lastStatus = transition.to();
+        }
+        if (lastStatus != state.status()) {
+            throw new IllegalArgumentException("Current status differs from transition history");
+        }
+        if (state.expiresAt() != null && !state.expiresAt().isAfter(state.createdAt())) {
+            throw new IllegalArgumentException("Invalid persisted expiry");
+        }
+        Opportunity value = new Opportunity(state.id(), state.tenantId(), state.ownerSubjectId(),
+                state.owningOrganizationId(), state.type(), state.title(), state.summary(),
+                state.visibility(), state.createdAt(), state.expiresAt(), first.requirements());
+        value.requirements.clear();
+        for (OpportunityRequirement requirement : state.requirements()) {
+            if (value.requirements.putIfAbsent(requirement.code(), requirement) != null) {
+                throw new IllegalArgumentException("Duplicate persisted requirement code");
+            }
+        }
+        value.status = state.status();
+        value.revision = state.revision();
+        value.requirementsVersion = state.requirementsVersion();
+        value.transitions.clear();
+        value.transitions.addAll(state.transitions());
+        value.requirementHistory.clear();
+        value.requirementHistory.addAll(state.requirementHistory());
+        return value;
+    }
+
+    public OpportunityState snapshot() {
+        return new OpportunityState(id, tenantId, ownerSubjectId, owningOrganizationId, type,
+                title, summary, visibility, status, createdAt, expiresAt, revision,
+                requirementsVersion, List.copyOf(requirements.values()), transitions, requirementHistory);
+    }
+
     public OpportunityId id() { return id; }
     public UUID tenantId() { return tenantId; }
     public UUID ownerSubjectId() { return ownerSubjectId; }
