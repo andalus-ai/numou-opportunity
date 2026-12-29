@@ -23,7 +23,7 @@ Audit limitation: this is a documentation and public-contract review, not a comp
 
 ## M1 — Domain foundation
 
-Implementation note: the first domain increment is committed. Maven execution has not yet been verified in this environment; the remaining M1 items are still open.
+Implementation note: framework-free domain and application modules are committed. CI verification is recorded per workflow run; application contract coverage and persistence remain open.
 
 - [x] Establish an independent Java 21 Maven reactor; shared Numou parent alignment remains pending until its published artifact and conventions are verified.
 - [x] Implement framework-free domain module with tenant-scoped Opportunity aggregate and explicit lifecycle.
@@ -36,9 +36,11 @@ Exit criteria: pure domain tests and architecture dependency checks pass.
 ## M2 — Participation and qualification
 
 - [x] Add distinct expressions of interest, formal applications, invitations and response lifecycles.
-- [x] Pin application submissions to immutable opportunity requirement versions; eligibility evaluation remains open.
-- [ ] Evaluation records, decision rationale and conflict-of-interest disclosures.
-- [ ] Evidence references through Document and authorized Preneur projections.
+- [x] Pin application submissions to immutable opportunity requirement versions.
+- [x] Implement eligibility evaluation against the application's pinned requirement snapshot; qualification remains separate from application acceptance.
+- [x] Version-pinned eligibility evaluation aggregate with criterion-level outcomes and evidence references.
+- [x] Reviewer conflict declarations, recusal of conflicted contributions, unique reviewer votes and configurable quorum/approval threshold.
+- [ ] Evidence authorization and field-level disclosure policy integration through Document and authorized Preneur projections.
 - [ ] Privacy and field-level disclosure policy integration.
 
 Exit criteria: full application workflow is tenant-safe, auditable and reproducible.
