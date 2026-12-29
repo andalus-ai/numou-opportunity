@@ -24,6 +24,7 @@ public final class Opportunity {
     private final Instant createdAt;
     private final Map<String, OpportunityRequirement> requirements = new LinkedHashMap<>();
     private final List<OpportunityTransition> transitions = new ArrayList<>();
+    private final List<OpportunityRequirementSet> requirementHistory = new ArrayList<>();
 
     private String title;
     private String summary;
@@ -51,6 +52,7 @@ public final class Opportunity {
         }
         this.expiresAt = expiresAt;
         replaceRequirementSet(initialRequirements);
+        requirementHistory.add(new OpportunityRequirementSet(1, createdAt, List.copyOf(this.requirements.values())));
     }
 
     public static Opportunity draft(
@@ -79,11 +81,15 @@ public final class Opportunity {
      * Replaces the criteria set atomically. Applications must retain the requirementsVersion
      * they applied against; application re-consent/re-evaluation is handled by the application layer.
      */
-    public void reviseRequirements(List<OpportunityRequirement> next, long expectedRevision) {
+    public void reviseRequirements(List<OpportunityRequirement> next, Instant effectiveAt, long expectedRevision) {
         assertRevision(expectedRevision);
         requireActive();
+        Objects.requireNonNull(effectiveAt, "effectiveAt");
+        if (effectiveAt.isBefore(createdAt)) throw new IllegalArgumentException("Effective date cannot predate creation");
         replaceRequirementSet(next);
         requirementsVersion++;
+        requirementHistory.add(new OpportunityRequirementSet(requirementsVersion, effectiveAt,
+                List.copyOf(requirements.values())));
         revision++;
     }
 
@@ -172,4 +178,9 @@ public final class Opportunity {
         return Collections.unmodifiableMap(new LinkedHashMap<>(requirements));
     }
     public List<OpportunityTransition> transitions() { return List.copyOf(transitions); }
+    public List<OpportunityRequirementSet> requirementHistory() { return List.copyOf(requirementHistory); }
+    public OpportunityRequirementSet requirementsAtVersion(long version) {
+        return requirementHistory.stream().filter(snapshot -> snapshot.version() == version).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown requirements version: " + version));
+    }
 }
