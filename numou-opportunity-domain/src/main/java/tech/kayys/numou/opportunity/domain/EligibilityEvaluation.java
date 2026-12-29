@@ -3,7 +3,6 @@ package tech.kayys.numou.opportunity.domain;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -27,7 +26,7 @@ public final class EligibilityEvaluation {
     private final int approvalsRequired;
     private final Map<String, List<CriterionAssessment>> assessments = new HashMap<>();
     private final Map<UUID, ReviewerConflictDeclaration> conflicts = new HashMap<>();
-    private final Map<UUID, Vote> votes = new HashMap<>();
+    private final Map<UUID, ReviewerVote> votes = new HashMap<>();
     private Result result = Result.OPEN;
     private long revision;
 
@@ -54,7 +53,6 @@ public final class EligibilityEvaluation {
         if (requirements.stream().noneMatch(r -> r.code().equals(assessment.criterionCode()))) {
             throw new IllegalArgumentException("Assessment references a criterion outside the pinned requirement set");
         }
-        if (assessment.assessedAt().isBefore(Instant.EPOCH)) throw new IllegalArgumentException("Invalid assessment time");
         assessments.computeIfAbsent(assessment.criterionCode(), ignored -> new ArrayList<>()).add(assessment);
         revision++;
     }
@@ -84,7 +82,7 @@ public final class EligibilityEvaluation {
         Objects.requireNonNull(at, "at");
         if (conflicted(reviewerSubjectId)) throw new IllegalStateException("Conflicted reviewer cannot vote");
         if (votes.containsKey(reviewerSubjectId)) throw new IllegalStateException("Reviewer has already voted");
-        votes.put(reviewerSubjectId, vote);
+        votes.put(reviewerSubjectId, new ReviewerVote(reviewerSubjectId, vote, at, ""));
         revision++;
     }
 
@@ -102,9 +100,9 @@ public final class EligibilityEvaluation {
         boolean clarificationRequired = requirements.stream()
                 .anyMatch(r -> assessments.get(r.code()).stream()
                         .anyMatch(a -> a.outcome() == CriterionAssessment.Outcome.NEEDS_CLARIFICATION));
-        long qualifiedVotes = votes.values().stream().filter(v -> v == Vote.QUALIFIED).count();
+        long qualifiedVotes = votes.values().stream().filter(v -> v.vote() == Vote.QUALIFIED).count();
 
-        if (mandatoryFailure || votes.values().stream().filter(v -> v == Vote.NOT_QUALIFIED).count()
+        if (mandatoryFailure || votes.values().stream().filter(v -> v.vote() == Vote.NOT_QUALIFIED).count()
                 > requiredVotes - approvalsRequired) {
             result = Result.NOT_QUALIFIED;
         } else if (clarificationRequired || qualifiedVotes < approvalsRequired) {
@@ -140,5 +138,5 @@ public final class EligibilityEvaluation {
         return Map.copyOf(copy);
     }
     public Map<UUID, ReviewerConflictDeclaration> conflicts() { return Map.copyOf(conflicts); }
-    public Map<UUID, Vote> votes() { return Map.copyOf(votes); }
+    public Map<UUID, ReviewerVote> votes() { return Map.copyOf(votes); }
 }
