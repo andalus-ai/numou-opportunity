@@ -39,4 +39,4 @@ The lifecycle is configurable by opportunity type and policy profile. Conversion
 
 M1 domain foundation is underway. The repository now contains a Java 21 Maven reactor and a framework-free `numou-opportunity-domain` module with typed identity, extensible opportunity type keys, visibility, versioned requirements, lifecycle transitions and immutable history views.
 
-The domain module does not yet implement applications, expressions of interest, invitations, evaluation, persistence, APIs, event publishing, authorization or downstream Deal handoff. No successful Maven build or test run is claimed yet.
+The domain now has separate expression-of-interest, formal application and invitation records with contextual participant capacity, independent lifecycle decisions and history. The application module orchestrates these use cases through tenant-scoped lookup, authorization and persistence ports. Application submissions pin the current requirements version. Persistence adapters, evaluation/evidence, idempotency, event publishing, APIs and downstream Deal handoff remain open. CI verification is pending.
