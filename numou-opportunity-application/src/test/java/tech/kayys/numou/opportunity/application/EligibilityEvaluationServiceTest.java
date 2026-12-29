@@ -31,7 +31,7 @@ class EligibilityEvaluationServiceTest {
                 (t, id) -> t.equals(tenant) && id.equals(application.id()) ? Optional.of(application) : Optional.empty(),
                 (t, id) -> t.equals(tenant) && id.equals(opportunity.id()) ? Optional.of(opportunity) : Optional.empty(),
                 store, new AllowReviewer());
-        EligibilityEvaluation result = service.start(tenant, application.id(), 2, 1);
+        EligibilityEvaluation result = service.start(tenant, owner, application.id(), 2, 1);
 
         assertEquals(1, result.requirementsVersion());
         assertTrue(result.assessments().isEmpty());
@@ -42,7 +42,7 @@ class EligibilityEvaluationServiceTest {
         var service = new EligibilityEvaluationService((t, id) -> Optional.empty(),
                 (t, id) -> Optional.empty(), new EvaluationStore(), new AllowReviewer());
         assertThrows(IllegalArgumentException.class,
-                () -> service.start(UUID.randomUUID(), OpportunityApplicationId.newId(), 1, 1));
+                () -> service.start(UUID.randomUUID(), owner, OpportunityApplicationId.newId(), 1, 1));
     }
 
     private static final class EvaluationStore implements EligibilityEvaluationStore {
@@ -60,6 +60,9 @@ class EligibilityEvaluationServiceTest {
     }
 
     private final class AllowReviewer implements EvaluationAuthorization {
+        @Override public boolean mayStartEvaluation(UUID subjectId, OpportunityApplication application) {
+            return owner.equals(subjectId);
+        }
         @Override public boolean mayReview(UUID subjectId, EligibilityEvaluation evaluation) {
             return reviewer.equals(subjectId);
         }
