@@ -42,6 +42,8 @@ Exit criteria: pure domain tests and architecture dependency checks pass.
 - [x] Reviewer conflict declarations, recusal of conflicted contributions, unique reviewer votes and configurable quorum/approval threshold.
 - [ ] Evidence authorization and field-level disclosure policy integration through Document and authorized Preneur projections.
 - [ ] Privacy and field-level disclosure policy integration.
+- [x] Add application orchestration ports for evaluation creation, assessment, conflict disclosure/clearance, reviewer voting and finalization.
+- [x] Add application tests proving evaluation uses the original application requirement version after opportunity requirements change.
 
 Exit criteria: full application workflow is tenant-safe, auditable and reproducible.
 
