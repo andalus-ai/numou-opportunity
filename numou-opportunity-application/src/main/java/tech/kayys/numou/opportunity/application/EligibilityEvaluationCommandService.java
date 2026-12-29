@@ -86,10 +86,11 @@ public final class EligibilityEvaluationCommandService {
             java.util.function.ToLongFunction<EligibilityEvaluation> revision) {
         return commands.execute(command, EligibilityEvaluation.class, transaction -> {
             EligibilityEvaluation result = operation.get();
+            long revisionBefore = command.aggregateType().equals(APPLICATION)
+                    ? 0 : command.expectedAggregateRevision();
             transaction.appendAudit(new AuditRecord(UUID.randomUUID(), command.commandId(), command.tenantId(),
-                    command.actorId(), command.aggregateType(), command.aggregateId(), command.commandType(),
-                    command.expectedAggregateRevision(), Math.max(command.expectedAggregateRevision(), revision.applyAsLong(result)),
-                    command.occurredAt()));
+                    command.actorId(), EVALUATION, aggregateId.apply(result), command.commandType(),
+                    revisionBefore, revision.applyAsLong(result), command.occurredAt()));
             String payload = "{\"evaluationId\":\"" + aggregateId.apply(result)
                     + "\",\"result\":\"" + result.result().name()
                     + "\",\"requirementsVersion\":" + result.requirementsVersion() + "}";
