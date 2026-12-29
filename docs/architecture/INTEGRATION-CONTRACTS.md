@@ -10,8 +10,10 @@ Opportunity depends on public contracts, not private persistence or internal cla
 - Security: authorization decisions and policy enforcement.
 - Document: evidence and document references.
 - Social: optional publication/share references; no social graph ownership.
+- Customer/CRM: optional explicit referral from a CRM sales opportunity; no shared aggregate or mandatory runtime dependency.
+- Commerce/Marketplace: optional references to commercial offerings/listings; no shared discovery aggregate, cart or checkout dependency.
 - Deal: explicit conversion/handoff target.
-- Partnership, Venture, Project, Marketplace: optional downstream references/handoffs according to approved workflows.
+- Partnership, Venture, Project: optional downstream references/handoffs according to approved workflows.
 - Sharia/Governance: policy profile and review references where configured.
 
 Do not add dependencies merely because a product screen displays data from another capability. Prefer host composition and application ports.
@@ -66,7 +68,7 @@ Use versioned, tenant-scoped events with stable event IDs and correlation/causat
 - opportunity.converted.v1
 - opportunity.conversion_failed.v1
 
-Events should carry references and minimal facts, not full sensitive applications, investor data, identity evidence, or confidential documents.
+Events should carry references and minimal facts, not full sensitive applications, investor data, identity evidence or confidential documents.
 
 ## 4. Conversion contract
 
@@ -83,13 +85,15 @@ Deal owns negotiation, due diligence, proposed terms and deal status. After Deal
 
 ## 5. Discovery contract
 
-Search is a projection, not an authorization bypass. Discovery must:
+Opportunity discovery is a domain query over business-formation opportunities, not a shared universal marketplace search engine. It must:
 - Apply trusted tenant and publication scope.
 - Respect visibility and confidentiality rules.
 - Exclude expired, withdrawn, paused and unpublished opportunities as policy requires.
 - Avoid returning sensitive funding or identity data.
 - Return stable opportunity IDs and projection version/timestamp.
-- Re-check authoritative state and authorization before detail access, application or invitation.
+- Re-check authoritative state and authorization before detail access or application/invitation.
+
+Search/index adapters are replaceable infrastructure. Do not depend on Marketplace's commercial listing aggregate or make Marketplace a runtime dependency solely to reuse its search technology.
 
 ## 6. Reliability and security
 
