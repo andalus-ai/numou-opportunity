@@ -70,6 +70,22 @@ public final class OpportunityApplication {
         history.add(new ParticipationDecision(previous.name(), next.name(), actor, at, rationale, ++revision));
     }
 
+    public static OpportunityApplication reconstitute(OpportunityApplicationState state) {
+        Objects.requireNonNull(state, "state");
+        OpportunityApplication value = submit(state.id(), state.tenantId(), state.opportunityId(), state.applicantSubjectId(), state.representedOrganizationId(), state.capacity(), state.requirementsVersion(), state.statement(), state.submittedAt());
+        for (ParticipationDecision decision : state.history()) {
+            if (decision.revision() != value.revision() + 1 || !decision.from().equals(value.status().name()))
+                throw new IllegalArgumentException("Invalid application decision history");
+            value.transitionTo(Status.valueOf(decision.to()), decision.actorSubjectId(), decision.occurredAt(), decision.rationale(), value.revision());
+        }
+        if (value.status() != state.status() || value.revision() != state.revision())
+            throw new IllegalArgumentException("Application state does not match decision history");
+        return value;
+    }
+    public OpportunityApplicationState snapshot() {
+        return new OpportunityApplicationState(id, tenantId, opportunityId, applicantSubjectId, representedOrganizationId, capacity, requirementsVersion, statement, submittedAt, status, revision, history);
+    }
+
     public OpportunityApplicationId id() { return id; }
     public UUID tenantId() { return tenantId; }
     public OpportunityId opportunityId() { return opportunityId; }
