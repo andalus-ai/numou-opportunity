@@ -17,6 +17,10 @@ public final class JacksonAggregateCodecs {
         return new JacksonAggregateCodec<>(1, OpportunityApplicationState.class,
                 OpportunityApplication::snapshot, OpportunityApplication::reconstitute);
     }
+    public static AggregateCodec<EligibilityEvaluation> eligibilityEvaluation() {
+        return new JacksonAggregateCodec<>(1, EligibilityEvaluationState.class,
+                EligibilityEvaluation::snapshot, EligibilityEvaluation::reconstitute);
+    }
     public static AggregateCodec<OpportunityInvitation> invitation() {
         return new JacksonAggregateCodec<>(1, OpportunityInvitationState.class,
                 OpportunityInvitation::snapshot, OpportunityInvitation::reconstitute);
