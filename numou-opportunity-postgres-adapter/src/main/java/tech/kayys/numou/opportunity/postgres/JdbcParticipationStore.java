@@ -10,7 +10,7 @@ public final class JdbcParticipationStore implements ParticipationStore {
     private final JdbcAggregateRepository<OpportunityApplication> applications;
     private final JdbcAggregateRepository<OpportunityInvitation> invitations;
 
-    public JdbcParticipationStore(JdbcTenantTransactionRunner transactions,
+    public JdbcParticipationStore(JdbcTenantTransactionRunner transactions) {\n        this(transactions, JacksonAggregateCodecs.expressionOfInterest(),\n                JacksonAggregateCodecs.application(), JacksonAggregateCodecs.invitation());\n    }\n\n    public JdbcParticipationStore(JdbcTenantTransactionRunner transactions,
             AggregateCodec<ExpressionOfInterest> interestCodec,
             AggregateCodec<OpportunityApplication> applicationCodec,
             AggregateCodec<OpportunityInvitation> invitationCodec) {
