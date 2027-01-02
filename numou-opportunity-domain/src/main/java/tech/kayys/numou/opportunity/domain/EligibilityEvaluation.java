@@ -176,6 +176,29 @@ public final class EligibilityEvaluation {
         value.votes.putAll(state.votes());
         value.result = state.result();
         value.revision = state.revision();
+        if (value.result != Result.OPEN) {
+            if (value.votes.size() < value.requiredVotes
+                    || !value.requirements.stream().allMatch(r -> value.assessments.containsKey(r.code())
+                        && !value.assessments.get(r.code()).isEmpty())) {
+                throw new IllegalArgumentException("Finalized evaluation lacks quorum or complete assessments");
+            }
+            boolean mandatoryFailure = value.requirements.stream().filter(OpportunityRequirement::mandatory)
+                    .anyMatch(r -> value.assessments.get(r.code()).stream()
+                            .anyMatch(a -> a.outcome() == CriterionAssessment.Outcome.NOT_MET));
+            boolean clarificationRequired = value.requirements.stream()
+                    .anyMatch(r -> value.assessments.get(r.code()).stream()
+                            .anyMatch(a -> a.outcome() == CriterionAssessment.Outcome.NEEDS_CLARIFICATION));
+            long qualifiedVotes = value.votes.values().stream()
+                    .filter(v -> v.vote() == Vote.QUALIFIED).count();
+            Result calculated = mandatoryFailure || value.votes.values().stream()
+                    .filter(v -> v.vote() == Vote.NOT_QUALIFIED).count()
+                    > value.requiredVotes - value.approvalsRequired ? Result.NOT_QUALIFIED
+                    : clarificationRequired || qualifiedVotes < value.approvalsRequired ? Result.INCONCLUSIVE
+                    : Result.QUALIFIED;
+            if (calculated != value.result) {
+                throw new IllegalArgumentException("Persisted evaluation result does not match its evidence and votes");
+            }
+        }
         if (value.result == Result.OPEN && value.revision == 0
                 && (!value.assessments.isEmpty() || !value.conflicts.isEmpty() || !value.votes.isEmpty()))
             throw new IllegalArgumentException("Mutated evaluation cannot have revision zero");
