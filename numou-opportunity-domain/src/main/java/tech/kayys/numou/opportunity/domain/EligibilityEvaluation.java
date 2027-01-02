@@ -132,6 +132,61 @@ public final class EligibilityEvaluation {
         if (result != Result.OPEN) throw new IllegalStateException("Evaluation is already finalized");
     }
 
+    /** Reconstitutes a persisted evaluation after validating all current decision references. */
+    public static EligibilityEvaluation reconstitute(EligibilityEvaluationState state) {
+        Objects.requireNonNull(state, "state");
+        EligibilityEvaluation value = new EligibilityEvaluation(state.id(), state.tenantId(), state.applicationId(),
+                new OpportunityRequirementSet(state.requirementsVersion(), Instant.EPOCH, state.requirements()),
+                state.requiredVotes(), state.approvalsRequired());
+        Set<String> criterionCodes = state.requirements().stream().map(OpportunityRequirement::code)
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
+        int assessmentCount = 0;
+        for (Map.Entry<String, List<CriterionAssessment>> entry : state.assessments().entrySet()) {
+            if (!criterionCodes.contains(entry.getKey()) || entry.getValue().isEmpty())
+                throw new IllegalArgumentException("Assessment references unknown or empty criterion");
+            for (CriterionAssessment assessment : entry.getValue()) {
+                if (!entry.getKey().equals(assessment.criterionCode()))
+                    throw new IllegalArgumentException("Assessment criterion key mismatch");
+                if (state.conflicts().get(assessment.reviewerSubjectId()) != null
+                        && state.conflicts().get(assessment.reviewerSubjectId()).status()
+                            == ReviewerConflictDeclaration.Status.DECLARED)
+                    throw new IllegalArgumentException("Active conflicted reviewer has an assessment");
+                assessmentCount++;
+            }
+        }
+        for (Map.Entry<UUID, ReviewerConflictDeclaration> entry : state.conflicts().entrySet()) {
+            if (!entry.getKey().equals(entry.getValue().reviewerSubjectId()))
+                throw new IllegalArgumentException("Conflict reviewer key mismatch");
+        }
+        for (Map.Entry<UUID, ReviewerVote> entry : state.votes().entrySet()) {
+            if (!entry.getKey().equals(entry.getValue().reviewerSubjectId()))
+                throw new IllegalArgumentException("Vote reviewer key mismatch");
+            ReviewerConflictDeclaration conflict = state.conflicts().get(entry.getKey());
+            if (conflict != null && conflict.status() == ReviewerConflictDeclaration.Status.DECLARED)
+                throw new IllegalArgumentException("Active conflicted reviewer has a vote");
+        }
+        int minimumRevision = assessmentCount + state.conflicts().size() + state.votes().size();
+        if (state.revision() < minimumRevision)
+            throw new IllegalArgumentException("Evaluation revision predates persisted decisions");
+        value.assessments.clear();
+        state.assessments().forEach((key, items) -> value.assessments.put(key, new ArrayList<>(items)));
+        value.conflicts.clear();
+        value.conflicts.putAll(state.conflicts());
+        value.votes.clear();
+        value.votes.putAll(state.votes());
+        value.result = state.result();
+        value.revision = state.revision();
+        if (value.result == Result.OPEN && value.revision == 0
+                && (!value.assessments.isEmpty() || !value.conflicts.isEmpty() || !value.votes.isEmpty()))
+            throw new IllegalArgumentException("Mutated evaluation cannot have revision zero");
+        return value;
+    }
+
+    public EligibilityEvaluationState snapshot() {
+        return new EligibilityEvaluationState(id, tenantId, applicationId, requirementsVersion, requirements,
+                requiredVotes, approvalsRequired, assessments(), conflicts(), votes(), result, revision);
+    }
+
     public UUID id() { return id; }
     public UUID tenantId() { return tenantId; }
     public OpportunityApplicationId applicationId() { return applicationId; }
