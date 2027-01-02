@@ -109,7 +109,7 @@ Search/index adapters are replaceable infrastructure. Do not depend on Marketpla
 - A retry with the same tenant/key/fingerprint returns the original command receipt and result without re-running the use case.
 - Audit records contain actor, tenant, aggregate, action, revision and time; they must not duplicate sensitive application statements, reviewer rationale or evidence contents.
 - Outbox messages carry stable event IDs, schema versions, tenant/aggregate identity, correlation/causation metadata and minimal references. Event delivery is at-least-once; consumers deduplicate through an inbox or equivalent unique event constraint.
-- The current command facade covers eligibility evaluation operations only. Participation commands, production transaction adapters, outbox relay and broker integration remain subsequent work.
+- The command facades cover eligibility evaluation mutations and creation of expressions of interest, applications and invitations. Remaining work includes idempotent participation transition commands, composition-level proof that aggregate writes enlist with receipts/audit/outbox in one transaction, outbox relay and broker integration.
 
 ## 7. Reliability and security
 
