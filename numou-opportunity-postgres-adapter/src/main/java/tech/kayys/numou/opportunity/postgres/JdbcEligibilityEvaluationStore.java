@@ -7,7 +7,11 @@ import tech.kayys.numou.opportunity.domain.EligibilityEvaluation;
 
 public final class JdbcEligibilityEvaluationStore implements EligibilityEvaluationStore {
     private final JdbcAggregateRepository<EligibilityEvaluation> repository;
-    public JdbcEligibilityEvaluationStore(JdbcTenantTransactionRunner transactions) {\n        this(transactions, JacksonAggregateCodecs.eligibilityEvaluation());\n    }\n\n    public JdbcEligibilityEvaluationStore(JdbcTenantTransactionRunner transactions,
+    public JdbcEligibilityEvaluationStore(JdbcTenantTransactionRunner transactions) {
+        this(transactions, JacksonAggregateCodecs.eligibilityEvaluation());
+    }
+
+    public JdbcEligibilityEvaluationStore(JdbcTenantTransactionRunner transactions,
             AggregateCodec<EligibilityEvaluation> codec) {
         repository = new JdbcAggregateRepository<>(transactions, "opportunity_eligibility_evaluation",
                 "EligibilityEvaluation", codec, EligibilityEvaluation::tenantId,
