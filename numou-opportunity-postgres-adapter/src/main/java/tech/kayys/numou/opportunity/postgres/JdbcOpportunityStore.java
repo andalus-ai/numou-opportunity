@@ -8,7 +8,7 @@ import tech.kayys.numou.opportunity.domain.OpportunityId;
 
 public final class JdbcOpportunityStore implements OpportunityStore {
     private final JdbcAggregateRepository<Opportunity> repository;
-    public JdbcOpportunityStore(JdbcTenantTransactionRunner transactions) {\n        this(transactions, new JacksonOpportunityCodec());\n    }\n\n    public JdbcOpportunityStore(JdbcTenantTransactionRunner transactions, AggregateCodec<Opportunity> codec) {
+    public JdbcOpportunityStore(JdbcTenantTransactionRunner transactions) {\n        this(transactions, JacksonAggregateCodecs.opportunity());\n    }\n\n    public JdbcOpportunityStore(JdbcTenantTransactionRunner transactions, AggregateCodec<Opportunity> codec) {
         repository = new JdbcAggregateRepository<>(transactions, "opportunity_aggregate", "Opportunity", codec,
                 Opportunity::tenantId, value -> value.id().value(), Opportunity::revision);
     }
