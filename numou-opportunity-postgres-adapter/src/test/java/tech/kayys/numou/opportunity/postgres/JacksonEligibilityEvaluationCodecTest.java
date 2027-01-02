@@ -40,4 +40,23 @@ class JacksonEligibilityEvaluationCodecTest {
                         now, "")), EligibilityEvaluation.Result.OPEN, 2);
         assertThrows(IllegalArgumentException.class, () -> EligibilityEvaluation.reconstitute(invalid));
     }
+
+    @Test void rejectsPersistedResultThatDisagreesWithAssessmentsAndVotes() {
+        Instant now = Instant.parse("2026-12-29T04:00:00Z");
+        UUID reviewer = UUID.randomUUID();
+        EligibilityEvaluation value = new EligibilityEvaluation(UUID.randomUUID(), UUID.randomUUID(),
+                OpportunityApplicationId.newId(), new OpportunityRequirementSet(1, now,
+                List.of(new OpportunityRequirement("experience", "Relevant experience", true))), 1, 1);
+        value.assess(new CriterionAssessment("experience", CriterionAssessment.Outcome.MET,
+                reviewer, now, "", List.of()), 0);
+        value.castVote(reviewer, EligibilityEvaluation.Vote.QUALIFIED, now.plusSeconds(1), 1);
+        value.finalizeEvaluation(2);
+        EligibilityEvaluationState valid = value.snapshot();
+        EligibilityEvaluationState tampered = new EligibilityEvaluationState(valid.id(), valid.tenantId(),
+                valid.applicationId(), valid.requirementsVersion(), valid.requirements(), valid.requiredVotes(),
+                valid.approvalsRequired(), valid.assessments(), valid.conflicts(), valid.votes(),
+                EligibilityEvaluation.Result.INCONCLUSIVE, valid.revision());
+        assertThrows(IllegalArgumentException.class, () -> EligibilityEvaluation.reconstitute(tampered));
+    }
+
 }
