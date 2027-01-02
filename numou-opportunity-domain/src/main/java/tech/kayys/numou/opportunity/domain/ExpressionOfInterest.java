@@ -48,6 +48,22 @@ public final class ExpressionOfInterest {
         history.add(new ParticipationDecision(previous.name(), next.name(), actor, at, rationale, ++revision));
     }
 
+    public static ExpressionOfInterest reconstitute(ExpressionOfInterestState state) {
+        Objects.requireNonNull(state, "state");
+        ExpressionOfInterest value = create(state.id(), state.tenantId(), state.opportunityId(), state.subjectId(), state.capacity(), state.expressedAt());
+        for (ParticipationDecision decision : state.history()) {
+            if (decision.revision() != value.revision() + 1 || !decision.from().equals(value.status().name()))
+                throw new IllegalArgumentException("Invalid expression-of-interest decision history");
+            value.transitionTo(Status.valueOf(decision.to()), decision.actorSubjectId(), decision.occurredAt(), decision.rationale(), value.revision());
+        }
+        if (value.status() != state.status() || value.revision() != state.revision())
+            throw new IllegalArgumentException("Expression state does not match decision history");
+        return value;
+    }
+    public ExpressionOfInterestState snapshot() {
+        return new ExpressionOfInterestState(id, tenantId, opportunityId, subjectId, capacity, expressedAt, status, revision, history);
+    }
+
     public ExpressionOfInterestId id() { return id; }
     public UUID tenantId() { return tenantId; }
     public OpportunityId opportunityId() { return opportunityId; }
