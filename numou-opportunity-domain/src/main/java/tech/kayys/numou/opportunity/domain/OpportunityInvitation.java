@@ -71,6 +71,22 @@ public final class OpportunityInvitation {
         history.add(new ParticipationDecision(previous.name(), response.name(), actor, at, rationale, ++revision));
     }
 
+    public static OpportunityInvitation reconstitute(OpportunityInvitationState state) {
+        Objects.requireNonNull(state, "state");
+        OpportunityInvitation value = issue(state.id(), state.tenantId(), state.opportunityId(), state.inviteeSubjectId(), state.inviterSubjectId(), state.proposedCapacity(), state.invitedAt(), state.expiresAt());
+        for (ParticipationDecision decision : state.history()) {
+            if (decision.revision() != value.revision() + 1 || !decision.from().equals(value.status().name()))
+                throw new IllegalArgumentException("Invalid invitation decision history");
+            value.respond(Status.valueOf(decision.to()), decision.actorSubjectId(), decision.occurredAt(), decision.rationale(), value.revision());
+        }
+        if (value.status() != state.status() || value.revision() != state.revision())
+            throw new IllegalArgumentException("Invitation state does not match decision history");
+        return value;
+    }
+    public OpportunityInvitationState snapshot() {
+        return new OpportunityInvitationState(id, tenantId, opportunityId, inviteeSubjectId, inviterSubjectId, proposedCapacity, invitedAt, expiresAt, status, revision, history);
+    }
+
     public OpportunityInvitationId id() { return id; }
     public UUID tenantId() { return tenantId; }
     public OpportunityId opportunityId() { return opportunityId; }
