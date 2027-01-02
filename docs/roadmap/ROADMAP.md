@@ -57,7 +57,7 @@ Exit criteria: full application workflow is tenant-safe, auditable and reproduci
 - [x] Add PostgreSQL adapter module with tenant-scoped JDBC transaction runner, durable command receipt executor, audit writer and outbox writer.
 - [x] Add PostgreSQL migration baseline with forced row-level tenant isolation for command receipts, audit and outbox.
 - [x] Implement tenant-scoped JDBC aggregate repositories for Opportunity, participation and eligibility evaluation; repositories enlist through the shared transaction runner.
-- [x] Add explicit Opportunity persistence state and invariant-checked reconstitution; provide a schema-versioned Jackson JSON codec and round-trip tests.\n- [ ] Add invariant-preserving persistence state and production codecs for expressions of interest, applications, invitations and eligibility evaluations.\n- [ ] Verify executor/repository composition and command-level atomicity.
+- [x] Add explicit Opportunity persistence state and invariant-checked reconstitution; provide a schema-versioned Jackson JSON codec and round-trip tests.\n- [x] Add invariant-preserving persistence state and schema-versioned production codecs for expressions of interest, applications, invitations and eligibility evaluations.\n- [ ] Verify executor/repository composition and command-level atomicity.
 - [x] Add idempotent command facade for expression-of-interest, application and invitation creation, with audit and versioned outbox records.
 - [ ] Add participation transition command idempotency and optimistic concurrency persistence constraints.
 - [ ] Add outbox relay, retry/backoff, poison-message handling, metrics and reconciliation.
